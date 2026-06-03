@@ -223,6 +223,101 @@ body,
   font-weight: 600;
 }
 
+/* ---------- Status bar ---------- */
+.statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.status-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.status-text {
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--muted);
+}
+
+.status-dot.is-live {
+  background: #7ee787;
+  box-shadow: 0 0 8px #7ee787;
+  animation: blink 1.6s ease-in-out infinite;
+}
+
+.status-dot.is-loading {
+  background: var(--accent);
+  animation: blink 0.9s ease-in-out infinite;
+}
+
+.status-dot.is-demo {
+  background: var(--accent);
+}
+
+.status-dot.is-empty {
+  background: #d0a85c;
+}
+
+.status-dot.is-error {
+  background: #ff7b72;
+  box-shadow: 0 0 8px rgba(255, 123, 114, 0.7);
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.source-toggle {
+  display: flex;
+  flex: none;
+  background: rgba(120, 160, 210, 0.08);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 2px;
+}
+
+.source-toggle button {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.source-toggle button.is-active {
+  background: var(--accent);
+  color: #04222e;
+}
+
 .panel {
   flex: 1;
   min-height: 0;

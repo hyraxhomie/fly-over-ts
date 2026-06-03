@@ -3,7 +3,8 @@ import { MapView } from "./components/MapView";
 import { SearchBar } from "./components/SearchBar";
 import { FlightList } from "./components/FlightList";
 import { FlightDetail } from "./components/FlightDetail";
-import { useFlights } from "./hooks/useFlights";
+import { StatusBar } from "./components/StatusBar";
+import { useFlights, type FlightSource } from "./hooks/useFlights";
 import type { LatLng } from "./types";
 
 const RADIUS_M = 30_000;
@@ -13,8 +14,14 @@ export default function App() {
   const [label, setLabel] = useState<string>("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [paused, setPaused] = useState(false);
+  const [source, setSource] = useState<FlightSource>("live");
 
-  const flights = useFlights(home, { radiusM: RADIUS_M, paused });
+  const { flights, status, error, updatedAt } = useFlights(home, {
+    source,
+    radiusM: RADIUS_M,
+    paused,
+  });
+
   const selected = useMemo(
     () => flights.find((f) => f.id === selectedId) ?? null,
     [flights, selectedId],
@@ -57,8 +64,20 @@ export default function App() {
         <aside className="sidebar">
           <div className="locale">
             <span className="locale-label">Watching the skies over</span>
-            <span className="locale-name">{label.split(",").slice(0, 2).join(", ")}</span>
+            <span className="locale-name">
+              {label.split(",").slice(0, 2).join(", ")}
+            </span>
           </div>
+          <StatusBar
+            status={status}
+            error={error}
+            updatedAt={updatedAt}
+            source={source}
+            onSourceChange={(s) => {
+              setSource(s);
+              setSelectedId(null);
+            }}
+          />
           <FlightList
             flights={flights}
             home={home}

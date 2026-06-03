@@ -7,7 +7,12 @@
       "Bash(npm run *)",
       "Read(//tmp/**)",
       "Bash(pkill -f \"vite\")",
-      "mcp__Claude_Preview__preview_start"
+      "mcp__Claude_Preview__preview_start",
+      "Bash(curl -s --max-time 25 \"https://opensky-network.org/api/states/all?lamin=40.5&lomin=-74.3&lamax=40.95&lomax=-73.7\" -o /tmp/osky.json -w \"HTTP %{http_code}\\\\n\")",
+      "Bash(node -e \"const d=require\\('/tmp/osky.json'\\); console.log\\('time:',d.time\\); console.log\\('count:',\\(d.states||[]\\).length\\); console.log\\('sample:',JSON.stringify\\(\\(d.states||[]\\)[0]\\)\\);\")",
+      "Bash(curl -s -D - --max-time 20 \"https://opensky-network.org/api/states/all?lamin=40.5&lomin=-74.3&lamax=40.95&lomax=-73.7\" -o /dev/null)",
+      "Bash(git add *)",
+      "Bash(git commit *)"
     ]
   }
 }

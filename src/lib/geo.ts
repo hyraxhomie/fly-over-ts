@@ -51,3 +51,27 @@ export function distanceM(a: LatLng, b: LatLng): number {
 export function knotsToMeters(speedKts: number, seconds: number): number {
   return speedKts * KTS_TO_MPS * seconds;
 }
+
+export interface BBox {
+  lamin: number;
+  lomin: number;
+  lamax: number;
+  lomax: number;
+}
+
+/**
+ * Axis-aligned lat/lng bounding box that comfortably contains a circle of
+ * `radiusM` around `center`. Longitude degrees shrink with latitude, so we
+ * scale the lng span by 1/cos(lat). Used to query flight APIs by region.
+ */
+export function boundingBox(center: LatLng, radiusM: number): BBox {
+  const latDelta = toDeg(radiusM / EARTH_RADIUS_M);
+  const lngDelta =
+    latDelta / Math.max(Math.cos(toRad(center.lat)), 0.01);
+  return {
+    lamin: center.lat - latDelta,
+    lamax: center.lat + latDelta,
+    lomin: center.lng - lngDelta,
+    lomax: center.lng + lngDelta,
+  };
+}

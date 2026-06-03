@@ -89,6 +89,24 @@ function spawnFlight(center: LatLng, radiusM: number): Flight {
   };
 }
 
+/**
+ * Advance real aircraft purely by their last known velocity vector ("dead
+ * reckoning"). Used to interpolate smoothly between live API polls — no
+ * respawning and no random drift, because a fresh poll is the source of truth.
+ */
+export function deadReckonFlights(flights: Flight[], dtSeconds: number): Flight[] {
+  return flights.map((f) => {
+    if (f.speedKts <= 0) return f;
+    const meters = knotsToMeters(f.speedKts, dtSeconds);
+    const position = moveAlong(f.position, f.heading, meters);
+    const altitudeFt = Math.max(
+      0,
+      f.altitudeFt + (f.verticalRateFpm / 60) * dtSeconds,
+    );
+    return { ...f, position, altitudeFt };
+  });
+}
+
 export function createFlights(center: LatLng, count: number, radiusM: number): Flight[] {
   return Array.from({ length: count }, () => spawnFlight(center, radiusM));
 }

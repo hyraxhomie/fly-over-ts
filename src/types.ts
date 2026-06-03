@@ -22,4 +22,8 @@ export interface Flight {
   origin: string;
   destination: string;
   model: string;
+  /** ICAO 24-bit address — present for live aircraft, used as the stable id */
+  icao24?: string;
+  /** country of registration — only known for live aircraft */
+  country?: string;
 }

@@ -17,22 +17,23 @@ export function FlightDetail({ flight, home, onClose }: Props) {
   const climbing = flight.verticalRateFpm > 100;
   const descending = flight.verticalRateFpm < -100;
 
+  const typeName = flight.kind === "helicopter" ? "Helicopter" : "Aircraft";
+  const subtitle = flight.model ? `${typeName} · ${flight.model}` : typeName;
+  const hasRoute = Boolean(flight.origin && flight.destination);
+
   return (
     <div className="detail">
       <div className="detail-head">
         <div>
           <div className="detail-callsign">{flight.callsign}</div>
-          <div className="detail-kind">
-            {flight.kind === "helicopter" ? "Helicopter" : "Airliner"} ·{" "}
-            {flight.model}
-          </div>
+          <div className="detail-kind">{subtitle}</div>
         </div>
         <button className="detail-close" onClick={onClose} aria-label="Close">
           ✕
         </button>
       </div>
 
-      {flight.kind === "plane" && (
+      {hasRoute && (
         <div className="route">
           <span>{flight.origin}</span>
           <span className="route-line" />
@@ -52,6 +53,10 @@ export function FlightDetail({ flight, home, onClose }: Props) {
         />
         {dist !== null && (
           <Stat label="Distance" value={`${dist.toFixed(1)} mi`} />
+        )}
+        {flight.country && <Stat label="Registered" value={flight.country} />}
+        {flight.icao24 && (
+          <Stat label="ICAO" value={flight.icao24.toUpperCase()} />
         )}
       </div>
     </div>

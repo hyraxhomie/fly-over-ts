@@ -48,7 +48,7 @@ export function FlightList({ flights, home, selectedId, onSelect }: Props) {
                 <span className="dist">{home ? fmtMiles(dist) : "—"}</span>
               </div>
               <div className="flight-row-sub">
-                <span>{flight.model}</span>
+                <span>{flight.model || flight.country || "Aircraft"}</span>
                 <span>{fmtAlt(flight.altitudeFt)}</span>
               </div>
             </div>
