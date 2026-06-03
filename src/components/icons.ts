@@ -14,35 +14,61 @@ const HELI_SVG = `
     <line x1="10" y1="21" x2="14" y2="21" />
   </g>`;
 
+// Selected aircraft switch to a warm amber so they pop against the cyan/green
+// fleet, rather than just glowing a bit brighter in their own colour.
+const SELECTED_COLOR = "#ffd166";
+
+// Fixed marker box. Larger than the glyph so the whole tile is an easy click
+// target (the glyph itself is only ~24px).
+const HIT_BOX = 44;
+
+function escapeHtml(s: string): string {
+  return s.replace(
+    /[&<>"]/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!,
+  );
+}
+
 /**
  * Build a Leaflet divIcon for a flight: an SVG glyph rotated to the heading,
- * tinted by kind, with a soft glow and selection ring.
+ * tinted by kind, inside a generous click target. When selected it recolours,
+ * grows, gains a pulsing ring, and shows an un-rotated callsign label so you
+ * can see exactly which flight you picked.
  */
 export function flightIcon(flight: Flight, selected: boolean): L.DivIcon {
-  const color = flight.kind === "helicopter" ? "#7ee787" : "#58d3ff";
-  const size = flight.kind === "helicopter" ? 22 : 26;
-  const glow = selected ? 14 : 6;
+  const baseColor = flight.kind === "helicopter" ? "#7ee787" : "#58d3ff";
+  const color = selected ? SELECTED_COLOR : baseColor;
+  const base = flight.kind === "helicopter" ? 22 : 26;
+  const size = selected ? Math.round(base * 1.3) : base;
 
   const inner =
     flight.kind === "helicopter"
       ? HELI_SVG
       : `<path d="${PLANE_PATH}" fill="currentColor" stroke="none"/>`;
 
+  const ring = selected ? `<span class="sel-ring"></span>` : "";
+  const label = selected
+    ? `<span class="sel-label">${escapeHtml(flight.callsign)}</span>`
+    : "";
+
   const html = `
-    <div class="flight-glyph ${selected ? "is-selected" : ""}"
-         style="--c:${color}; --glow:${glow}px; transform: rotate(${flight.heading}deg);">
-      <svg viewBox="0 0 24 24" width="${size}" height="${size}"
-           fill="none" stroke="currentColor" stroke-width="1.6"
-           stroke-linecap="round" stroke-linejoin="round">
-        ${inner}
-      </svg>
+    <div class="flight-marker ${selected ? "is-selected" : ""}" style="--c:${color}">
+      ${ring}
+      <span class="flight-glyph" style="transform: rotate(${flight.heading}deg);">
+        <svg viewBox="0 0 24 24" width="${size}" height="${size}"
+             fill="none" stroke="currentColor" stroke-width="1.6"
+             stroke-linecap="round" stroke-linejoin="round">
+          ${inner}
+        </svg>
+      </span>
+      ${label}
     </div>`;
 
   return L.divIcon({
     html,
     className: "flight-icon",
-    iconSize: [size, size],
-    iconAnchor: [size / 2, size / 2],
+    iconSize: [HIT_BOX, HIT_BOX],
+    iconAnchor: [HIT_BOX / 2, HIT_BOX / 2],
   });
 }
 

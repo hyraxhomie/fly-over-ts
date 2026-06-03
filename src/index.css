@@ -390,8 +390,8 @@ body,
 }
 
 .flight-row.is-selected {
-  background: rgba(88, 211, 255, 0.12);
-  outline: 1px solid rgba(88, 211, 255, 0.4);
+  background: rgba(255, 209, 102, 0.12);
+  outline: 1px solid rgba(255, 209, 102, 0.5);
 }
 
 .dot {
@@ -571,26 +571,68 @@ body,
   border: none;
 }
 
+/* Generous, transparent click target with the glyph centered inside. */
+.flight-marker {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
 .flight-glyph {
   color: var(--c);
   display: grid;
   place-items: center;
-  filter: drop-shadow(0 0 var(--glow) var(--c));
+  filter: drop-shadow(0 0 6px var(--c));
   transition: filter 0.2s;
 }
 
-.flight-glyph.is-selected {
-  animation: pulse 1.4s ease-in-out infinite;
+.flight-marker.is-selected .flight-glyph {
+  filter: drop-shadow(0 0 12px var(--c));
 }
 
-@keyframes pulse {
-  0%,
+/* Expanding ring behind the selected aircraft. */
+.sel-ring {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--c);
+  opacity: 0.8;
+  animation: sel-ring 1.6s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes sel-ring {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.85;
+  }
   100% {
-    filter: drop-shadow(0 0 8px var(--c));
+    transform: scale(1.9);
+    opacity: 0;
   }
-  50% {
-    filter: drop-shadow(0 0 18px var(--c));
-  }
+}
+
+/* Un-rotated callsign tag under the selected aircraft. */
+.sel-label {
+  position: absolute;
+  top: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: rgba(10, 14, 20, 0.9);
+  border: 1px solid var(--c);
+  color: var(--c);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
 }
 
 .home-icon {

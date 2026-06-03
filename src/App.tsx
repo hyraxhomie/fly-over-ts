@@ -5,6 +5,7 @@ import { FlightList } from "./components/FlightList";
 import { FlightDetail } from "./components/FlightDetail";
 import { StatusBar } from "./components/StatusBar";
 import { useFlights, type FlightSource } from "./hooks/useFlights";
+import { distanceM } from "./lib/geo";
 import type { LatLng } from "./types";
 
 const RADIUS_M = 30_000;
@@ -22,16 +23,26 @@ export default function App() {
     paused,
   });
 
+  // Only show aircraft still inside the range ring — once one leaves the
+  // circle it stops rendering, so the ring reads as "what we're watching".
+  const visible = useMemo(
+    () =>
+      home
+        ? flights.filter((f) => distanceM(f.position, home) <= RADIUS_M)
+        : [],
+    [flights, home],
+  );
+
   const selected = useMemo(
-    () => flights.find((f) => f.id === selectedId) ?? null,
-    [flights, selectedId],
+    () => visible.find((f) => f.id === selectedId) ?? null,
+    [visible, selectedId],
   );
 
   return (
     <div className="app">
       <MapView
         home={home}
-        flights={flights}
+        flights={visible}
         selectedId={selectedId}
         onSelect={setSelectedId}
         radiusM={RADIUS_M}
@@ -79,7 +90,7 @@ export default function App() {
             }}
           />
           <FlightList
-            flights={flights}
+            flights={visible}
             home={home}
             selectedId={selectedId}
             onSelect={setSelectedId}

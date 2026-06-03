@@ -77,6 +77,7 @@ export function MapView({
           key={f.id}
           position={[f.position.lat, f.position.lng]}
           icon={flightIcon(f, f.id === selectedId)}
+          zIndexOffset={f.id === selectedId ? 1000 : 0}
           eventHandlers={{ click: () => onSelect(f.id) }}
         />
       ))}
