@@ -35,7 +35,12 @@ interface Options {
   demoCount?: number;
   /** demo runs sped-up; live runs in real time */
   demoTimeScale?: number;
+  /** cap position updates per second (battery-friendly on phones) */
+  motionFps?: number;
 }
+
+const isHidden = () =>
+  typeof document !== "undefined" && document.visibilityState === "hidden";
 
 /**
  * Owns the flight simulation/feed. Two cooperating effects:
@@ -57,6 +62,7 @@ export function useFlights(
     pollMs = 15_000,
     demoCount = 18,
     demoTimeScale = 12,
+    motionFps = 20,
   }: Options,
 ): FlightsState {
   const [flights, setFlights] = useState<Flight[]>([]);
@@ -86,6 +92,8 @@ export function useFlights(
     setStatus((s) => (s === "live" || s === "empty" ? s : "loading"));
 
     const poll = async () => {
+      // Don't spend rate-limit credits while the tab is backgrounded.
+      if (isHidden()) return;
       try {
         const { flights: fresh, updatedAt: ts } = await fetchLiveFlights(
           center,
@@ -106,35 +114,47 @@ export function useFlights(
 
     poll();
     const interval = setInterval(poll, pollMs);
+    // Refresh the moment the user comes back to the tab.
+    const onVisible = () => {
+      if (!isHidden()) poll();
+    };
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       cancelled = true;
       controller.abort();
       clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [center, source, radiusM, demoCount, pollMs]);
 
-  // ---- Animation effect: tick positions forward each frame ----
+  // ---- Animation effect: tick positions forward, throttled to motionFps ----
   useEffect(() => {
     if (!center || paused) return;
     lastFrameRef.current = null;
+    const minIntervalMs = 1000 / motionFps;
 
     let raf = 0;
     const tick = (now: number) => {
-      const last = lastFrameRef.current;
-      lastFrameRef.current = now;
-      if (last !== null) {
-        const dt = Math.min((now - last) / 1000, 0.1);
-        setFlights((prev) =>
-          source === "demo"
-            ? advanceFlights(prev, center, dt * demoTimeScale, radiusM)
-            : deadReckonFlights(prev, dt),
-        );
-      }
       raf = requestAnimationFrame(tick);
+      const last = lastFrameRef.current;
+      if (last === null) {
+        lastFrameRef.current = now;
+        return;
+      }
+      const elapsed = now - last;
+      if (elapsed < minIntervalMs) return; // not time for an update yet
+      lastFrameRef.current = now;
+
+      const dt = Math.min(elapsed / 1000, 0.25);
+      setFlights((prev) =>
+        source === "demo"
+          ? advanceFlights(prev, center, dt * demoTimeScale, radiusM)
+          : deadReckonFlights(prev, dt),
+      );
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [center, source, radiusM, paused, demoTimeScale]);
+  }, [center, source, radiusM, paused, demoTimeScale, motionFps]);
 
   return { flights, status, error, updatedAt };
 }

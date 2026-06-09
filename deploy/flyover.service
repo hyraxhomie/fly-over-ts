@@ -1,0 +1,26 @@
+# systemd unit to keep Fly Over running across reboots (Linux home server / Pi).
+#
+#   sudo cp deploy/flyover.service /etc/systemd/system/
+#   # edit User, WorkingDirectory, and the env file path below to match your box
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now flyover
+#
+# Logs: journalctl -u flyover -f
+
+[Unit]
+Description=Fly Over flight visualizer
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/fly-over
+EnvironmentFile=-/home/pi/fly-over/.env
+ExecStartPre=/usr/bin/npm run build
+ExecStart=/usr/bin/node server/index.mjs
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

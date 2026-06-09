@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { memo, useEffect, useMemo } from "react";
 import {
   Circle,
   MapContainer,
@@ -18,6 +18,36 @@ interface Props {
 }
 
 const DEFAULT_CENTER: [number, number] = [40.7128, -74.006];
+
+/**
+ * A single aircraft marker. The Leaflet `divIcon` is the expensive bit (it
+ * swaps DOM on every change), so we memoize it and only rebuild when the
+ * heading bucket, selection, or callsign changes — not on every position tick.
+ * Position updates then flow through Leaflet's cheap `setLatLng`.
+ */
+const FlightMarker = memo(function FlightMarker({
+  flight,
+  selected,
+  onSelect,
+}: {
+  flight: Flight;
+  selected: boolean;
+  onSelect: (id: string) => void;
+}) {
+  const icon = useMemo(
+    () => flightIcon(flight, selected),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [flight.kind, Math.round(flight.heading), flight.callsign, selected],
+  );
+  return (
+    <Marker
+      position={[flight.position.lat, flight.position.lng]}
+      icon={icon}
+      zIndexOffset={selected ? 1000 : 0}
+      eventHandlers={{ click: () => onSelect(flight.id) }}
+    />
+  );
+});
 
 /** Smoothly recenters the map when a new home location is set. */
 function Recenter({ home }: { home: LatLng | null }) {
@@ -73,12 +103,11 @@ export function MapView({
       )}
 
       {flights.map((f) => (
-        <Marker
+        <FlightMarker
           key={f.id}
-          position={[f.position.lat, f.position.lng]}
-          icon={flightIcon(f, f.id === selectedId)}
-          zIndexOffset={f.id === selectedId ? 1000 : 0}
-          eventHandlers={{ click: () => onSelect(f.id) }}
+          flight={f}
+          selected={f.id === selectedId}
+          onSelect={onSelect}
         />
       ))}
     </MapContainer>
